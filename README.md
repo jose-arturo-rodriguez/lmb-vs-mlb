@@ -135,6 +135,8 @@ flowchart TD
      because LMB offense changes a lot from year to year.
    - Pitchers: MLB starters with ≥ 500 IP and ≥ 80 starts, ranked by **FIP**, which only uses what the pitcher
      controls (K, BB, HBP, HR).
+   ![Top 10 selections](figures/top10.png)
+
    - Thresholds follow the logic of qualifying rules (3.1 PA / 1 IP per team game) and stat stabilization
      (wOBA needs ~500 PA to be reliable).
 2. **Outcome rates.** Every plate appearance ends in one of 7 outcomes: K, BB+HBP, 1B, 2B, 3B, HR, out in play.
