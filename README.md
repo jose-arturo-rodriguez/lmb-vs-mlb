@@ -45,54 +45,6 @@ be worth against real elite pitching:
 ![Strikeout rate jump](figures/k_rate_jump.png)
 ![OPS drop](figures/ops_drop.png)
 
-## Glossary
-
-New to sabermetrics? These are the terms used in this project. The rating scales are **rules of thumb for
-MLB**, adapted from the [FanGraphs Sabermetrics Library](https://library.fangraphs.com/offense/woba) to the
-2022-2026 offensive environment. They are approximate guides, not official cut-offs.
-
-### Basic terms
-| Term | Meaning |
-|---|---|
-| **PA** (plate appearance) | Every time a hitter completes a turn at the plate, including walks and hit-by-pitches. |
-| **AB** (at-bat) | A plate appearance that is *not* a walk, hit-by-pitch or sacrifice. Used for AVG and SLG. |
-| **IP** (innings pitched) | Outs recorded by a pitcher ÷ 3. 6.1 IP means 6 innings and 1 out. |
-| **SP** (starting pitcher) | The pitcher who starts the game. Here: ≥ 80 starts over 2022-2026. |
-| **K% / BB% / HR%** | Strikeouts, walks or home runs per plate appearance (for pitchers: per batter faced). |
-
-### Hitting metrics
-| Metric | What it measures | How it is calculated |
-|---|---|---|
-| **AVG** (batting average) | How often a hitter gets a hit. | Hits ÷ AB |
-| **OBP** (on-base percentage) | How often he reaches base. | (H + BB + HBP) ÷ (AB + BB + HBP + SF) |
-| **SLG** (slugging) | Power: bases per at-bat. | (1B + 2×2B + 3×3B + 4×HR) ÷ AB |
-| **OPS** | Quick overall offense. | OBP + SLG |
-| **wOBA** (weighted on-base average) | Overall offense, giving each outcome its true run value (a HR is worth more than a walk). Same scale as OBP. | Weighted sum of BB, HBP, 1B, 2B, 3B, HR ÷ PA |
-| **wOBA+** | wOBA compared with the league average **of the same season**. 100 = league average. Lets us compare years and leagues with different offensive levels. | 100 × player wOBA ÷ league wOBA |
-
-### Pitching metrics
-| Metric | What it measures | How it is calculated |
-|---|---|---|
-| **ERA** (earned run average) | Earned runs allowed per 9 innings. Depends on defense and luck. | 9 × ER ÷ IP |
-| **FIP** (fielding independent pitching) | What ERA "should" be, using only what the pitcher controls. Same scale as ERA. | (13×HR + 3×(BB+HBP) − 2×K) ÷ IP + league constant |
-
-### How good is good? (MLB rules of thumb)
-| Rating | AVG | OBP | OPS | wOBA | wOBA+ | Hitter K% | FIP / ERA | Pitcher K% |
-|---|---|---|---|---|---|---|---|---|
-| **Excellent / MVP or Cy Young caliber** | .300+ | .390+ | .900+ | .400+ | 140+ | ≤ 12% | ≤ 2.90 | 30%+ |
-| **Great (All-Star)** | .285 | .365 | .830 | .370 | 125 | 15% | 3.20 | 27% |
-| **Above average** | .265 | .335 | .760 | .340 | 110 | 19% | 3.60 | 24% |
-| **Average** | .245 | .315 | .715 | .315 | 100 | 22% | 4.00 | 22% |
-| **Below average** | .230 | .300 | .670 | .300 | 90 | 25% | 4.40 | 19% |
-| **Poor (bench / replacement level)** | ≤ .215 | ≤ .285 | ≤ .620 | ≤ .285 | ≤ 80 | 28%+ | 4.80+ | ≤ 17% |
-
-**How to use it with this project:**
-- Our top-10 LMB hitters have a ~1.000 OPS **in the LMB** (MVP caliber there), but project to a **.700-.770 OPS vs an
-  average MLB starter** (average MLB regular) and **.558-.663 vs the top 10** (poor to below average).
-- The LMB scale is different: league wOBA was .336-.374 (vs .308-.319 in MLB). That is why we rank LMB hitters by
-  **wOBA+** instead of raw wOBA. Their wOBA+ of 118-125 means "great" relative to their own league.
-- All 10 selected pitchers have a FIP between 2.51 and 3.21: Cy Young to All-Star caliber.
-
 ## Data
 
 - **Source:** MLB Stats API (`statsapi.mlb.com`), free and public. The LMB is part of Minor League Baseball,
@@ -149,6 +101,9 @@ flowchart TD
 
    Moving up to MLB means 31% more strikeouts, 32% fewer walks and 35% fewer home runs.
 
+   <details>
+   <summary><b>How the factors are calculated, with a worked example</b> (click to expand)</summary>
+
    **How each factor is calculated.**
    1. Find the "bridge" players: hitters with at least 50 PA in the LMB **and** at least 50 PA in MLB during 2022-2026.
    2. For each bridge player, compute his rate of the outcome (e.g. strikeouts ÷ PA) in each league.
@@ -183,6 +138,8 @@ flowchart TD
 
    The same multiplication is done for all 7 outcomes. "Out in play" then takes whatever is left so that the
    7 probabilities add up to 100%.
+
+   </details>
 4. **Matchup model (odds ratio / log5).** For each outcome:
    `odds(matchup) = odds(hitter) × odds(pitcher) / odds(MLB league)`, then the 7 probabilities are rescaled to sum to 1.
 5. **Monte Carlo simulation.** 10,000 simulated samples of 100 PA per matchup to measure the range of outcomes.
@@ -218,3 +175,51 @@ figures/                            charts used in this README
 ## How to run
 Open the notebooks in Google Colab in order (01 → 02 → 03). Each one saves its results in
 `MyDrive/lmb-vs-mlb/baseball.db`. Run the last "close and save" cell before opening the next notebook.
+
+## Glossary
+
+New to sabermetrics? These are the terms used in this project. The rating scales are **rules of thumb for
+MLB**, adapted from the [FanGraphs Sabermetrics Library](https://library.fangraphs.com/offense/woba) to the
+2022-2026 offensive environment. They are approximate guides, not official cut-offs.
+
+### Basic terms
+| Term | Meaning |
+|---|---|
+| **PA** (plate appearance) | Every time a hitter completes a turn at the plate, including walks and hit-by-pitches. |
+| **AB** (at-bat) | A plate appearance that is *not* a walk, hit-by-pitch or sacrifice. Used for AVG and SLG. |
+| **IP** (innings pitched) | Outs recorded by a pitcher ÷ 3. 6.1 IP means 6 innings and 1 out. |
+| **SP** (starting pitcher) | The pitcher who starts the game. Here: ≥ 80 starts over 2022-2026. |
+| **K% / BB% / HR%** | Strikeouts, walks or home runs per plate appearance (for pitchers: per batter faced). |
+
+### Hitting metrics
+| Metric | What it measures | How it is calculated |
+|---|---|---|
+| **AVG** (batting average) | How often a hitter gets a hit. | Hits ÷ AB |
+| **OBP** (on-base percentage) | How often he reaches base. | (H + BB + HBP) ÷ (AB + BB + HBP + SF) |
+| **SLG** (slugging) | Power: bases per at-bat. | (1B + 2×2B + 3×3B + 4×HR) ÷ AB |
+| **OPS** | Quick overall offense. | OBP + SLG |
+| **wOBA** (weighted on-base average) | Overall offense, giving each outcome its true run value (a HR is worth more than a walk). Same scale as OBP. | Weighted sum of BB, HBP, 1B, 2B, 3B, HR ÷ PA |
+| **wOBA+** | wOBA compared with the league average **of the same season**. 100 = league average. Lets us compare years and leagues with different offensive levels. | 100 × player wOBA ÷ league wOBA |
+
+### Pitching metrics
+| Metric | What it measures | How it is calculated |
+|---|---|---|
+| **ERA** (earned run average) | Earned runs allowed per 9 innings. Depends on defense and luck. | 9 × ER ÷ IP |
+| **FIP** (fielding independent pitching) | What ERA "should" be, using only what the pitcher controls. Same scale as ERA. | (13×HR + 3×(BB+HBP) − 2×K) ÷ IP + league constant |
+
+### How good is good? (MLB rules of thumb)
+| Rating | AVG | OBP | OPS | wOBA | wOBA+ | Hitter K% | FIP / ERA | Pitcher K% |
+|---|---|---|---|---|---|---|---|---|
+| **Excellent / MVP or Cy Young caliber** | .300+ | .390+ | .900+ | .400+ | 140+ | ≤ 12% | ≤ 2.90 | 30%+ |
+| **Great (All-Star)** | .285 | .365 | .830 | .370 | 125 | 15% | 3.20 | 27% |
+| **Above average** | .265 | .335 | .760 | .340 | 110 | 19% | 3.60 | 24% |
+| **Average** | .245 | .315 | .715 | .315 | 100 | 22% | 4.00 | 22% |
+| **Below average** | .230 | .300 | .670 | .300 | 90 | 25% | 4.40 | 19% |
+| **Poor (bench / replacement level)** | ≤ .215 | ≤ .285 | ≤ .620 | ≤ .285 | ≤ 80 | 28%+ | 4.80+ | ≤ 17% |
+
+**How to use it with this project:**
+- Our top-10 LMB hitters have a ~1.000 OPS **in the LMB** (MVP caliber there), but project to a **.700-.770 OPS vs an
+  average MLB starter** (average MLB regular) and **.558-.663 vs the top 10** (poor to below average).
+- The LMB scale is different: league wOBA was .336-.374 (vs .308-.319 in MLB). That is why we rank LMB hitters by
+  **wOBA+** instead of raw wOBA. Their wOBA+ of 118-125 means "great" relative to their own league.
+- All 10 selected pitchers have a FIP between 2.51 and 3.21: Cy Young to All-Star caliber.
